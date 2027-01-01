@@ -1,0 +1,173 @@
+<!doctype html>
+<!-- (c) 2026 Personal Studio. All rights reserved. No copying, modification or redistribution without written permission. -->
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Story Studio</title>
+  <meta name="description" content="Animated shorts crafted right in the browser with upgraded illustrated characters.">
+  <meta name="theme-color" content="#0f0f10">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <h1>My Story Studio</h1>
+        <span class="brand-creator">Personal Studio</span>
+      </div>
+      <div class="header-right">
+        <span class="header-meta">9:16 · 1080×1920</span>
+        <button id="hdr-paste" type="button" class="header-btn header-btn-accent">Paste story</button>
+      </div>
+    </header>
+    <main>
+      <div id="tanaw">
+        <canvas id="out" width="1080" height="1920"></canvas>
+        <div id="takbo">
+          <button id="play" type="button">■ Stop</button>
+          <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Timeline">
+          <span class="timecode" id="tc">0:00.0 / 0:00.0</span>
+        </div>
+      </div>
+      <div id="bar">
+        <div class="rail-tabs" role="tablist">
+          <button type="button" class="rail-tab active" data-tab="chars">Chars</button>
+          <button type="button" class="rail-tab" data-tab="scenes">Scenes</button>
+          <button type="button" class="rail-tab" data-tab="style">Style</button>
+          <button type="button" class="rail-tab" data-tab="audio">Audio</button>
+        </div>
+        <div class="panel-group" id="tab-chars">
+          <section>
+            <h2>Drawing style</h2>
+            <div class="seg-grid" id="char-styles"></div>
+          </section>
+          <section>
+            <div class="section-head"><h2>Character</h2><button type="button" class="reset-link" id="char-reset">Reset</button></div>
+            <div class="seg-grid" id="char-list"></div>
+          </section>
+          <section>
+            <h2>Look &amp; outfit</h2>
+            <div class="field-row"><label class="field-label" for="char-role">Preset role</label><select id="char-role" class="select-input"></select></div>
+            <div class="field-row"><label class="field-label" for="char-hat">Hair / headwear</label><select id="char-hat" class="select-input"></select></div>
+            <div class="field-row"><label class="field-label" for="char-pattern">Outfit pattern</label><select id="char-pattern" class="select-input"></select></div>
+          </section>
+          <section>
+            <h2>Skin &amp; colors</h2>
+            <div class="swatch-row" id="skin-swatches"></div>
+            <div class="color-grid">
+              <label class="color-field"><span>Shirt</span><input type="color" class="color-input" id="c-shirt"></label>
+              <label class="color-field"><span>Bottoms</span><input type="color" class="color-input" id="c-shorts"></label>
+              <label class="color-field"><span>Hair</span><input type="color" class="color-input" id="c-hair"></label>
+              <label class="color-field"><span>Hat</span><input type="color" class="color-input" id="c-hat"></label>
+            </div>
+          </section>
+          <section>
+            <h2>Details</h2>
+            <div class="field-row"><div class="field-label"><label for="char-scale">Height / scale</label><span class="field-value" id="char-scale-val">1.00×</span></div><input id="char-scale" type="range" min="0.65" max="1.3" step="0.05" value="1"></div>
+            <div class="toggle-row"><span>Glasses</span><button type="button" class="toggle-btn" id="char-glasses">Off</button></div>
+            <div class="toggle-row"><span>Skirt</span><button type="button" class="toggle-btn" id="char-skirt">Off</button></div>
+          </section>
+        </div>
+        <div class="panel-group" id="tab-scenes" hidden="">
+          <section>
+            <div class="section-head">
+              <h2>Story backgrounds</h2>
+              <div style="display:flex;align-items:center;gap:12px">
+                <button type="button" class="reset-link" id="scene-paste">Paste story</button>
+                <button type="button" class="reset-link" id="scene-check">Check scenes</button>
+                <button type="button" class="accent-link" id="scene-auto-align">Auto-align</button>
+              </div>
+            </div>
+            <p class="note-txt" id="align-note" hidden=""></p>
+            <div class="scene-list" id="scene-list"></div>
+          </section>
+          <section id="scene-detail">
+            <div class="section-head">
+              <h2 id="scene-detail-title">Scene 1 background &amp; objects</h2>
+              <button type="button" class="accent-link" id="scene-use-suggested">Use City / Street</button>
+            </div>
+            <div class="field-row"><label class="field-label" for="scene-set">3D location</label><select id="scene-set" class="select-input"></select></div>
+            <div class="field-row"><span class="field-label">Time &amp; weather</span><div class="seg-grid" id="scene-env-grid"><button type="button" class="seg-btn">Auto</button><button type="button" class="seg-btn">Day</button><button type="button" class="seg-btn active">Sunset</button><button type="button" class="seg-btn">Night</button><button type="button" class="seg-btn">Storm</button></div></div>
+            <div class="field-row" id="scene-crop-row" hidden=""><label class="field-label" for="scene-crop">Farm crop</label><select id="scene-crop" class="select-input"></select></div>
+            <div class="field-row">
+              <div class="section-head">
+                <label class="field-label" for="scene-add-prop">3D objects</label>
+                <button type="button" class="accent-link" id="scene-detect-objs">Detect from text</button>
+              </div>
+              <div class="chip-wrap" id="scene-prop-chips"></div>
+              <select id="scene-add-prop" class="select-input"></select>
+            </div>
+            <div class="field-row"><label class="field-label" for="scene-hold">Character holding</label><select id="scene-hold" class="select-input"></select></div>
+            <div class="field-row">
+              <div class="section-head">
+                <label class="field-label" for="scene-cam">Camera framing</label>
+                <button type="button" class="accent-link" id="scene-zoom-prop">Zoom to Jeepney</button>
+              </div>
+              <select id="scene-cam" class="select-input"><option value="gamit">Object close-up (Zoom)</option><option value="close">Close-up</option><option value="mukha">Face close-up</option><option value="kamay">Hand / Held item</option><option value="medium">Medium</option><option value="wide">Wide</option><option value="malayo">Long / Establishing</option><option value="two">Two-shot</option><option value="gilid">Side right</option><option value="gilid_kaliwa">Side left</option><option value="tagilid">Tilted</option><option value="low">Low angle</option><option value="mataas">High angle</option><option value="ibon">Overhead</option><option value="balikat">Over the shoulder</option><option value="sahig">Ground level</option><option value="tanawin">Scenic view</option></select>
+            </div>
+            <div class="field-row"><label class="field-label" for="scene-move">Camera motion</label><select id="scene-move" class="select-input"><option value="push">Push in (Zoom)</option><option value="zoom">Zoom in &amp; out</option><option value="still">Still</option><option value="pull">Pull back</option><option value="layo">Zoom out far</option><option value="left">Pan left</option><option value="right">Pan right</option><option value="ikot">Orbit</option><option value="taas">Tilt up</option><option value="baba">Tilt down</option><option value="alog">Gentle float</option></select></div>
+            <p class="note-txt" id="scene-help">This line mentions City / Street. Click above or Auto-align to update.</p>
+          </section>
+        </div>
+        <div class="panel-group" id="tab-style" hidden="">
+          <section><div class="section-head"><h2>Visual look</h2><button type="button" class="reset-link" id="style-reset">Reset</button></div><div class="seg-grid" id="opt-look"></div></section>
+          <section><h2>Lighting</h2><div class="seg-grid" id="opt-light"></div></section>
+          <section>
+            <h2>Camera motion</h2>
+            <div class="seg-grid cols-4" id="opt-cam"></div>
+            <div class="field-row"><div class="field-label"><label for="anim-speed">Speed</label><span class="field-value" id="speed-val">1.0×</span></div><input id="anim-speed" type="range" min="0.5" max="2" step="0.1" value="1"></div>
+            <div class="toggle-row"><span>Handheld shake</span><button type="button" class="toggle-btn" id="opt-shake">Off</button></div>
+          </section>
+          <section><h2>Captions</h2><div class="seg-grid" id="opt-cap"></div><div class="seg-grid cols-4" id="opt-pos"></div></section>
+        </div>
+        <div class="panel-group" id="tab-audio" hidden="">
+          <section><h2>Story</h2><button id="paste" type="button">Paste story</button></section>
+          <section><h2>Voice</h2><label class="b">Upload voiceover<input id="aud" type="file" accept="audio/*" hidden=""></label><button id="sync" type="button" disabled="">Sync timing</button></section>
+          <section><h2>Music</h2><label class="b">Upload music<input id="musf" type="file" accept="audio/*" hidden=""></label><button id="musx" type="button" hidden="">Remove music</button><label class="b lakas">Volume <input id="musv" type="range" min="0" max="2" step=".1" value="1"></label></section>
+          <section><h2>Sound effects</h2><label class="b">Upload SFX<input id="sfxf" type="file" accept="audio/*" multiple="" hidden=""></label><label class="b lakas">Volume <input id="sfxv" type="range" min="0" max="2" step=".1" value="1"></label></section>
+        </div>
+        <div id="huli">
+          <div id="msg" role="status"></div>
+          <div id="err" role="alert"></div>
+          <div class="toggle-row" style="margin:0">
+            <span>Auto-clear cache after export</span>
+            <button type="button" class="toggle-btn active" id="opt-autoclear">On</button>
+          </div>
+          <div class="section-head" style="margin:-4px 0 0">
+            <span style="font-size:11px;color:var(--malabo)">Frees temp data &amp; memory when done</span>
+            <button type="button" class="reset-link" id="btn-clear-cache">Clear cache</button>
+          </div>
+          <button id="rec" type="button">Export MP4</button>
+          <footer>
+            <p class="footer-tagline">Animated shorts crafted right in the browser.</p>
+            <span>© 2026 Personal Studio</span>
+          </footer>
+        </div>
+      </div>
+    </main>
+  </div>
+  <dialog id="dlg">
+    <p>Enter or paste your plain-text story, dialogue script, or a STORY code block below, then click <strong>Generate</strong>. Characters, 3D locations, objects, subtitles, timing, and audio cues are built directly from your script.</p>
+    <textarea id="ptxt" spellcheck="false" placeholder="Example:
+Maria walked into the classroom at school.
+&quot;Good morning class,&quot; Teacher Ana said.
+Carlo sat on a chair and opened his book.
+
+(Or click Load example, or paste a const STORY = { ... } block.)"></textarea>
+    <div id="perr"></div>
+    <button id="pok" type="button">Generate</button>
+    <button id="pdef" type="button">Load example</button>
+    <button id="pno" type="button">Close</button>
+  </dialog>
+  <script>window.__INIT_CFG__=/*__INIT_CFG_START__*/{"style":{"look":"auto","cap":"auto","capPos":"auto","light":"auto","camMove":"auto","speed":1,"shake":false,"charStyle":"clean"},"cast":{"danilo":{"pantalon":true,"hat":"cap","hatColor":"#2f8f5b","hair":"#3a241b","balat":"kayumanggi","shirt":"#3b6b8c","pattern":"plain","shorts":"#3f5a7a","bigote":true,"tsinelas":"#2f8f5b","base":"driver","mk":{"sx":0.9687587587587588,"sy":0.94996996996997,"baba":7,"pisngi":4,"fx":0.9943243243243244,"fy":1.0116816816816818,"ilong":5,"kilay":14,"iris":"#5b3216","pilik":false,"marka":"nunal","fr":3,"balbas":"tubo","kulubot":false,"ipit":""}},"rodel":{"pantalon":true,"hat":"helmet","hatColor":"#ffc62e","hair":"#4a2c1c","balat":"kayumanggi","shirt":"#c47b35","pattern":"vest","sinturon":true,"shorts":"#3b4c66","tsinelas":"#5a3b26","base":"manggagawa","mk":{"sx":1.0124824824824825,"sy":0.9474474474474474,"baba":12,"pisngi":-4,"fx":1.0387687687687688,"fy":0.9424224224224225,"ilong":3,"kilay":14,"iris":"#7a4a1e","pilik":false,"marka":"biloy","fr":2,"balbas":"","kulubot":false,"ipit":""}},"rodel_bata":{"hat":"none","hatColor":"#2f7fd0","hair":"#4a2c1c","balat":"kayumanggi","shirt":"#c47b35","pattern":"stripes","shorts":"#3f8f4f","tsinelas":"#e0483e","laki":0.72,"base":"batang_lalaki","mk":{"sx":1.0124824824824825,"sy":0.9474474474474474,"baba":12,"pisngi":-4,"fx":1.0387687687687688,"fy":0.9424224224224225,"ilong":3,"kilay":6,"iris":"#7a4a1e","pilik":false,"marka":"biloy","fr":2,"balbas":"","kulubot":false,"ipit":""}},"aling_maring":{"hat":"bun","hair":"#4a2c1c","balat":"maputi","shirt":"#7b5c8a","pattern":"bulaklak","shorts":"#7a3f8f","palda":true,"tsinelas":"#2f8f5b","base":"tindera","mk":{"sx":1.070940940940941,"sy":0.9834834834834835,"baba":-19,"pisngi":2,"fx":1.0156456456456457,"fy":1.0948948948948949,"ilong":2,"kilay":8,"iris":"#2a1713","pilik":false,"marka":"nunal2","fr":2,"balbas":"","kulubot":false,"ipit":"#ffd84a"}}},"savedStory":"const STORY = {\"kuwento\":\"Ang Huling Biyahe ni Tiyo Danilo\",\"cast\":{\"danilo\":{\"base\":\"driver\",\"balat\":\"kayumanggi\",\"shirt\":\"#3b6b8c\"},\"rodel\":{\"base\":\"manggagawa\",\"balat\":\"kayumanggi\",\"shirt\":\"#c47b35\"},\"rodel_bata\":{\"base\":\"batang_lalaki\",\"balat\":\"kayumanggi\",\"shirt\":\"#c47b35\"},\"aling_maring\":{\"base\":\"tindera\",\"balat\":\"maputi\",\"shirt\":\"#7b5c8a\"}},\"shots\":[{\"say\":\"\\\"Ibenta mo na ang lumang jeep na iyan, Tiyo.\\\"\",\"alaala\":true,\"sfx\":[\"suspense\"],\"set\":\"terminal\",\"light\":\"hapon\",\"cam\":\"tagilid\",\"move\":\"zoom\",\"talk\":\"rodel\",\"gamit\":[{\"id\":\"jeep\",\"panig\":-1}],\"chars\":[{\"id\":\"rodel\",\"at\":\"center\",\"face\":\"angry\",\"pose\":\"point\"}],\"manualSet\":1},{\"say\":\"Iyon ang huling sabi ni Rodel tatlong buwan na ang lumipas.\",\"cap\":\"Iyon ang huling sabi ni Rodel 3 buwan na ang lumipas.\",\"alaala\":true,\"set\":\"terminal\",\"light\":\"hapon\",\"cam\":\"gilid\",\"move\":\"pull\",\"gamit\":[{\"id\":\"jeep\",\"panig\":-1}],\"chars\":[{\"id\":\"rodel\",\"at\":\"center\",\"face\":\"sad\",\"pose\":\"idle\"}],\"manualSet\":1},{\"say\":\"Mula noon, hindi na siya sumakay sa umaga.\",\"set\":\"terminal\",\"light\":\"araw\",\"cam\":\"malayo\",\"move\":\"pull\",\"gamit\":[{\"id\":\"jeep\",\"panig\":-1}],\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"sad\",\"pose\":\"idle\"}],\"manualSet\":1},{\"say\":\"Sa terminal, maaga pang dumating si Tiyo Danilo.\",\"sfx\":[\"makina\"],\"set\":\"terminal\",\"light\":\"araw\",\"cam\":\"wide\",\"move\":\"right\",\"gamit\":[{\"id\":\"jeep\",\"panig\":-1}],\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"pagod\",\"pose\":\"walk\"}],\"manualSet\":1},{\"say\":\"Tatlumpung taon na niyang ipinapasada ang lumang jeep na ito.\",\"cap\":\"30 taon na niyang ipinapasada ang lumang jeep na ito.\",\"set\":\"terminal\",\"light\":\"araw\",\"cam\":\"gamit\",\"move\":\"push\",\"gamit\":[{\"id\":\"jeep\"}],\"chars\":[],\"manualSet\":1},{\"say\":\"Ngayon ang huling biyahe niya bago magpahinga.\",\"set\":\"terminal\",\"light\":\"araw\",\"cam\":\"medium\",\"move\":\"still\",\"gamit\":[{\"id\":\"jeep\",\"panig\":-1}],\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"pagod\",\"pose\":\"sad\"}],\"manualSet\":1},{\"say\":\"Umupo siya sa karinderya ni Aling Maring.\",\"set\":\"karinderya\",\"light\":\"araw\",\"cam\":\"wide\",\"move\":\"left\",\"gamit\":[{\"id\":\"mesa\",\"panig\":-1}],\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"sad\",\"pose\":\"upo\"}],\"manualSet\":1},{\"say\":\"\\\"O, Danilo, huling pasada mo na,\\\" ngiti ni Aling Maring.\",\"set\":\"karinderya\",\"light\":\"araw\",\"cam\":\"two\",\"move\":\"still\",\"talk\":\"aling_maring\",\"gamit\":[{\"id\":\"mesa\"}],\"chars\":[{\"id\":\"aling_maring\",\"at\":\"left\",\"face\":\"ngiti\",\"pose\":\"idle\"},{\"id\":\"danilo\",\"at\":\"right\",\"face\":\"ngiti\",\"pose\":\"upo\"}],\"manualSet\":1},{\"say\":\"Iniabot nito ang mainit na kape sa mesa.\",\"set\":\"karinderya\",\"light\":\"araw\",\"cam\":\"balikat\",\"move\":\"push\",\"on\":\"aling_maring\",\"gamit\":[{\"id\":\"mesa\"}],\"chars\":[{\"id\":\"aling_maring\",\"at\":\"left\",\"face\":\"happy\",\"pose\":\"hold\",\"hold\":\"kape\",\"action\":\"handover\"},{\"id\":\"danilo\",\"at\":\"right\",\"face\":\"ngiti\",\"pose\":\"upo\"}],\"manualSet\":1},{\"say\":\"\\\"Malakas pa rin umugong ang jeep mo ah!\\\" tawa niya.\",\"sfx\":[{\"id\":\"makina\",\"sa\":0.5}],\"set\":\"karinderya\",\"light\":\"araw\",\"cam\":\"close\",\"move\":\"still\",\"talk\":\"aling_maring\",\"chars\":[{\"id\":\"aling_maring\",\"at\":\"center\",\"face\":\"halakhak\",\"pose\":\"tawa\"}],\"manualSet\":1},{\"say\":\"Napangiti si Danilo, pero napatingin din sa daan.\",\"set\":\"karinderya\",\"light\":\"araw\",\"cam\":\"gilid_kaliwa\",\"move\":\"right\",\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"ngiti\",\"pose\":\"idle\"}],\"manualSet\":1},{\"say\":\"\\\"Kumain ka na ba?\\\" tanong ni Aling Maring.\",\"set\":\"karinderya\",\"light\":\"araw\",\"cam\":\"medium\",\"move\":\"still\",\"talk\":\"aling_maring\",\"chars\":[{\"id\":\"aling_maring\",\"at\":\"center\",\"face\":\"happy\",\"pose\":\"hold\",\"hold\":\"kape\",\"emote\":\"tanong\"}],\"manualSet\":1},{\"say\":\"Umiling lang si Danilo habang hawak ang lumang karatula.\",\"set\":\"karinderya\",\"light\":\"araw\",\"cam\":\"kamay\",\"move\":\"push\",\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"sad\",\"pose\":\"hold\",\"hold\":\"karatula\"}],\"manualSet\":1},{\"say\":\"Hindi siya gutom. May hinihintay lang siya.\",\"set\":\"karinderya\",\"light\":\"araw\",\"cam\":\"mataas\",\"move\":\"still\",\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"sad\",\"pose\":\"upo\"}],\"manualSet\":1},{\"say\":\"Dati, tuwing hapon sa eskwela, nakaabang si Rodel.\",\"alaala\":true,\"sfx\":[\"whoosh\"],\"set\":\"eskwela\",\"light\":\"hapon\",\"cam\":\"wide\",\"move\":\"left\",\"chars\":[{\"id\":\"rodel_bata\",\"at\":\"center\",\"face\":\"happy\",\"pose\":\"idle\",\"hold\":\"libro\"}],\"manualSet\":1},{\"say\":\"Bata pa ito, bitbit na ang libro at masayang-masaya.\",\"alaala\":true,\"set\":\"eskwela\",\"light\":\"hapon\",\"cam\":\"close\",\"move\":\"push\",\"chars\":[{\"id\":\"rodel_bata\",\"at\":\"center\",\"face\":\"halakhak\",\"pose\":\"hold\",\"hold\":\"libro\"}],\"manualSet\":1},{\"say\":\"Pagdating ng jeep, itataas niya ang karatula at sisigaw.\",\"alaala\":true,\"sfx\":[\"beep\"],\"set\":\"eskwela\",\"light\":\"hapon\",\"cam\":\"low\",\"move\":\"taas\",\"chars\":[{\"id\":\"rodel_bata\",\"at\":\"center\",\"face\":\"happy\",\"pose\":\"turo_taas\",\"hold\":\"karatula\"}],\"manualSet\":1},{\"say\":\"\\\"Sakay na! Pogi ang driver!\\\" biro ni Rodel noon.\",\"alaala\":true,\"set\":\"eskwela\",\"light\":\"hapon\",\"cam\":\"two\",\"move\":\"still\",\"talk\":\"rodel_bata\",\"chars\":[{\"id\":\"rodel_bata\",\"at\":\"left\",\"face\":\"halakhak\",\"pose\":\"hold\",\"hold\":\"karatula\",\"emote\":\"nota\"},{\"id\":\"danilo\",\"at\":\"right\",\"face\":\"ngiti\",\"pose\":\"wave\"}],\"manualSet\":1},{\"say\":\"Sa jeep na iyon nanggaling ang pinangpaaral ni Danilo.\",\"alaala\":true,\"set\":\"city\",\"light\":\"hapon\",\"cam\":\"gilid\",\"move\":\"right\",\"gamit\":[{\"id\":\"jeep\"}],\"chars\":[{\"id\":\"danilo\",\"at\":\"left\",\"face\":\"ngiti\",\"pose\":\"idle\"}],\"manualSet\":1},{\"say\":\"Ngayon, sumapit na ang hapon sa terminal.\",\"sfx\":[\"whoosh\"],\"set\":\"terminal\",\"light\":\"hapon\",\"cam\":\"malayo\",\"move\":\"pull\",\"gamit\":[{\"id\":\"jeep\",\"panig\":-1}],\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"sad\",\"pose\":\"idle\"}],\"manualSet\":1},{\"say\":\"Marami nang pasahero, pero wala pa rin si Rodel.\",\"set\":\"terminal\",\"light\":\"hapon\",\"cam\":\"mataas\",\"move\":\"left\",\"gamit\":[{\"id\":\"jeep\",\"panig\":-1}],\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"duda\",\"pose\":\"think\"}],\"manualSet\":1},{\"say\":\"Napaisip si Danilo habang hawak ang lumang kape.\",\"set\":\"terminal\",\"light\":\"hapon\",\"cam\":\"kamay\",\"move\":\"still\",\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"isip\",\"pose\":\"hold\",\"hold\":\"kape\"}],\"manualSet\":1},{\"say\":\"\\\"Baka pagod na siya sa akin,\\\" bulong niya.\",\"set\":\"terminal\",\"light\":\"hapon\",\"cam\":\"mukha\",\"move\":\"push\",\"talk\":\"danilo\",\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"sad\",\"pose\":\"sad\"}],\"manualSet\":1},{\"say\":\"Nang dumilim, dumaan ang jeep sa kalsada sa huling pagkakataon.\",\"sfx\":[{\"id\":\"preno\",\"sa\":0.8}],\"set\":\"city\",\"light\":\"gabi\",\"trapik\":false,\"cam\":\"gamit\",\"move\":\"right\",\"gamit\":[{\"id\":\"jeep\",\"galaw\":\"dumaan\"}],\"chars\":[],\"manualSet\":1},{\"say\":\"Ipinarada niya ito sa eskinita sa tabi ng bahay.\",\"set\":\"eskinita\",\"light\":\"gabi\",\"ilaw\":true,\"cam\":\"wide\",\"move\":\"pull\",\"gamit\":[{\"id\":\"jeep\"}],\"chars\":[{\"id\":\"danilo\",\"at\":\"right\",\"face\":\"pagod\",\"pose\":\"idle\"}],\"manualSet\":1},{\"say\":\"Tahimik niyang tiningnan ang lumang jeep bago pumasok.\",\"set\":\"eskinita\",\"light\":\"gabi\",\"ilaw\":true,\"cam\":\"gilid_kaliwa\",\"move\":\"still\",\"gamit\":[{\"id\":\"jeep\",\"panig\":-1}],\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"sad\",\"pose\":\"halukipkip\"}],\"manualSet\":1},{\"say\":\"Bukas, iaalok na niya itong ibenta.\",\"set\":\"eskinita\",\"light\":\"gabi\",\"ilaw\":true,\"cam\":\"gamit\",\"move\":\"push\",\"gamit\":[{\"id\":\"jeep\"}],\"chars\":[],\"manualSet\":1},{\"say\":\"Nasa tapat na siya ng pinto nang may marinig.\",\"sfx\":[{\"id\":\"pinto\",\"sa\":0.5}],\"set\":\"eskinita\",\"light\":\"gabi\",\"cam\":\"medium\",\"move\":\"left\",\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"neutral\",\"pose\":\"walk\"}],\"manualSet\":1},{\"say\":\"Pukpok. Sunod-sunod na pukpok sa gilid ng jeep.\",\"sfx\":[\"my_pukpok\"],\"set\":\"eskinita\",\"light\":\"gabi\",\"shake\":true,\"cam\":\"gamit\",\"move\":\"zoom\",\"gamit\":[{\"id\":\"jeep\",\"galaw\":\"yanig\"}],\"chars\":[],\"manualSet\":1},{\"say\":\"Kinabahan si Danilo at bumalik agad sa eskinita.\",\"sfx\":[{\"id\":\"hakbang\",\"sa\":0.5}],\"set\":\"eskinita\",\"light\":\"gabi\",\"cam\":\"tagilid\",\"move\":\"right\",\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"takot\",\"pose\":\"takbo\",\"emote\":\"pawis\"}],\"manualSet\":1},{\"say\":\"Akala niya ay may naninira ng sasakyan niya.\",\"set\":\"eskinita\",\"light\":\"gabi\",\"cam\":\"low\",\"move\":\"push\",\"gamit\":[{\"id\":\"jeep\",\"panig\":-1}],\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"angry\",\"pose\":\"idle\"}],\"manualSet\":1},{\"say\":\"Natigilan siya nang makita kung sino iyon.\",\"sfx\":[\"tibok\"],\"set\":\"eskinita\",\"light\":\"gabi\",\"cam\":\"close\",\"move\":\"zoom\",\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"shock\",\"pose\":\"takot\",\"emote\":\"gulat\"}],\"manualSet\":1},{\"say\":\"Si Rodel. Pawisan at may hawak na martilyo.\",\"set\":\"eskinita\",\"light\":\"gabi\",\"ilaw\":true,\"cam\":\"kamay\",\"move\":\"push\",\"gamit\":[{\"id\":\"jeep\",\"panig\":-1}],\"chars\":[{\"id\":\"rodel\",\"at\":\"center\",\"face\":\"pagod\",\"pose\":\"hold\",\"hold\":\"martilyo\"}],\"manualSet\":1},{\"say\":\"\\\"Rodel? Anong ginagawa mo rito?\\\" tanong niya.\",\"set\":\"eskinita\",\"light\":\"gabi\",\"ilaw\":true,\"cam\":\"two\",\"move\":\"still\",\"talk\":\"danilo\",\"chars\":[{\"id\":\"danilo\",\"at\":\"left\",\"face\":\"shock\",\"pose\":\"point\",\"emote\":\"tanong\"},{\"id\":\"rodel\",\"at\":\"right\",\"face\":\"nahihiya\",\"pose\":\"hold\",\"hold\":\"martilyo\"}],\"manualSet\":1},{\"say\":\"Yumuko si Rodel nang may hiya sa mukha.\",\"set\":\"eskinita\",\"light\":\"gabi\",\"ilaw\":true,\"cam\":\"close\",\"move\":\"baba\",\"chars\":[{\"id\":\"rodel\",\"at\":\"center\",\"face\":\"nahihiya\",\"pose\":\"yuko\",\"action\":\"bend\"}],\"manualSet\":1},{\"say\":\"\\\"Nagtatrabaho ako sa gabi para ipaayos ang jeep mo, Tiyo.\\\"\",\"set\":\"eskinita\",\"light\":\"gabi\",\"ilaw\":true,\"cam\":\"balikat\",\"move\":\"push\",\"on\":\"rodel\",\"talk\":\"rodel\",\"gamit\":[{\"id\":\"jeep\"}],\"chars\":[{\"id\":\"danilo\",\"at\":\"left\",\"face\":\"neutral\",\"pose\":\"idle\"},{\"id\":\"rodel\",\"at\":\"right\",\"face\":\"sad\",\"pose\":\"hold\",\"hold\":\"martilyo\"}],\"manualSet\":1},{\"say\":\"\\\"Nag-ipon ako ng pera para hindi na ito mapunta sa iba.\\\"\",\"sfx\":[{\"id\":\"barya\",\"sa\":0.4}],\"set\":\"eskinita\",\"light\":\"gabi\",\"ilaw\":true,\"cam\":\"kamay\",\"move\":\"still\",\"talk\":\"rodel\",\"chars\":[{\"id\":\"rodel\",\"at\":\"center\",\"face\":\"pagod\",\"pose\":\"hold\",\"hold\":\"pera\"}],\"manualSet\":1},{\"say\":\"\\\"Ayoko lang kasing napapagod ka pa sa pasada.\\\"\",\"set\":\"eskinita\",\"light\":\"gabi\",\"ilaw\":true,\"cam\":\"gilid\",\"move\":\"push\",\"talk\":\"rodel\",\"chars\":[{\"id\":\"rodel\",\"at\":\"center\",\"face\":\"sad\",\"pose\":\"idle\"}],\"manualSet\":1},{\"say\":\"Hindi nakapagsalita si Danilo. Pumatak ang luha niya.\",\"set\":\"eskinita\",\"light\":\"gabi\",\"ilaw\":true,\"cam\":\"mukha\",\"move\":\"still\",\"chars\":[{\"id\":\"danilo\",\"at\":\"center\",\"face\":\"iyak\",\"pose\":\"iyak\"}],\"manualSet\":1},{\"say\":\"Kinaumagahan, sabay silang nagkape sa tabi ng jeep.\",\"sfx\":[\"ibon\"],\"set\":\"eskinita\",\"light\":\"araw\",\"cam\":\"wide\",\"move\":\"pull\",\"gamit\":[{\"id\":\"jeep\"}],\"chars\":[{\"id\":\"danilo\",\"at\":\"left\",\"face\":\"ngiti\",\"pose\":\"hold\",\"hold\":\"kape\"},{\"id\":\"rodel\",\"at\":\"right\",\"face\":\"ngiti\",\"pose\":\"idle\"}],\"manualSet\":1},{\"say\":\"Iniabot niya ang karatula kay Rodel.\",\"set\":\"eskinita\",\"light\":\"araw\",\"cam\":\"two\",\"move\":\"push\",\"chars\":[{\"id\":\"danilo\",\"at\":\"left\",\"face\":\"happy\",\"pose\":\"hold\",\"hold\":\"karatula\",\"action\":\"handover\"},{\"id\":\"rodel\",\"at\":\"right\",\"face\":\"ngiti\",\"pose\":\"idle\"}],\"manualSet\":1},{\"say\":\"\\\"Itago mo ito, Nak, para maalala natin kung saan tayo nagsimula.\\\"\",\"set\":\"eskinita\",\"light\":\"araw\",\"cam\":\"balikat\",\"move\":\"still\",\"on\":\"danilo\",\"talk\":\"danilo\",\"chars\":[{\"id\":\"danilo\",\"at\":\"left\",\"face\":\"ngiti\",\"pose\":\"idle\"},{\"id\":\"rodel\",\"at\":\"right\",\"face\":\"happy\",\"pose\":\"hold\",\"hold\":\"karatula\"}],\"manualSet\":1},{\"say\":\"Ano ang sakripisyo ng nagpalaki sa iyo na hinding-hindi mo malilimutan?\",\"set\":\"eskinita\",\"light\":\"araw\",\"cam\":\"malayo\",\"move\":\"layo\",\"gamit\":[{\"id\":\"jeep\"}],\"chars\":[{\"id\":\"danilo\",\"at\":\"left\",\"face\":\"ngiti\",\"pose\":\"idle\"},{\"id\":\"rodel\",\"at\":\"right\",\"face\":\"ngiti\",\"pose\":\"idle\"}],\"manualSet\":1}],\"audit\":{\"checkedShots\":43,\"issues\":[\"scene 31: missing mentioned object kotse\"],\"fixes\":[\"scene 1: offset prop jeep away from character\",\"scene 2: offset prop jeep away from character\",\"scene 3: offset prop jeep away from character\",\"scene 4: offset prop jeep away from character\",\"scene 6: offset prop jeep away from character\",\"scene 7: offset prop mesa away from character\",\"scene 18: switched rodel_bata pose to hold for karatula\",\"scene 20: offset prop jeep away from character\",\"scene 21: offset prop jeep away from character\",\"scene 26: offset prop jeep away from character\",\"scene 31: offset prop jeep away from character\",\"scene 33: offset prop jeep away from character\"]}}"}/*__INIT_CFG_END__*/;try{const p='kuwento:'+location.pathname,EX='__KUWENTO_EXAMPLE__',NM='__KUWENTO_SAVED__:';const hasWin=typeof window.name==='string'&&(window.name===EX||window.name.startsWith(NM));let cur=null;try{cur=localStorage.getItem(p)}catch{}if(!cur){try{cur=sessionStorage.getItem(p)}catch{}}if(window.__INIT_CFG__.savedStory&&!cur&&!hasWin){try{localStorage.setItem(p,window.__INIT_CFG__.savedStory)}catch{}try{sessionStorage.setItem(p,window.__INIT_CFG__.savedStory)}catch{}}}catch(e){}</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+  <script src="characters.js"></script>
+  <script src="engine.js"></script>
+  <script src="ui.js"></script>
+
+
+</body></html>
